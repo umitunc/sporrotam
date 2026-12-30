@@ -1,9 +1,11 @@
 # SporRotam — Proje Gereksinim Kılavuzu (PRD)
 
 - **Proje numarası:** #13
-- **Belge sürümü:** 2.1
+- **Belge sürümü:** 2.2
 - **Planlanan süre:** 8 hafta
-- **Platform:** Android öncelikli mobil uygulama
+- **Platform:** Android öncelikli mobil uygulama + Web Landing Page (`sporrotam.truncgil.com`)
+- **Altyapı:** Tüm servisler **Dockerize** (`Dockerfile` + `docker-compose.yml`)
+- **Referans:** [umitunc/livacord](https://github.com/umitunc/livacord) · Tasarım sistemi: [`truncgil-uxigl`](https://uxigl.truncgil.com)
 
 ## 1. Yönetici Özeti & Problem Tanımı
 
@@ -38,10 +40,18 @@ Kullanıcı antrenmanını kaydeder, XP ve rozet kazanır, seviye atlar, karakte
 - Bacak, sırt, göğüs ve kol seviyeleriyle karakterini geliştirme.
 - Arkadaşlarla haftalık yarışarak motivasyonu koruma.
 
-## 3. MVP Kapsamı (8 Hafta)
+## 3. Ürün Vitrini & Hızlı Mockup Yaklaşımı (Geliştirme Öncesi Faz)
+
+- Geliştirmeye başlamadan önce, **proje bitmiş gibi gösteren** bir **Landing Page** hazırlanır ve `sporrotam.truncgil.com` adresinde yayına alınır.
+- Landing Page **`truncgil-uxigl`** (`https://uxigl.truncgil.com`) bileşenleriyle hızlıca geliştirilir. Örnek proje yapısı ve görsel vitrin dili için [umitunc/livacord](https://github.com/umitunc/livacord) referans alınır.
+- **Figma** taslakları kullanıcı akışı ve ekran düzeni için değerlidir; buna ek olarak hızlanmak amacıyla **GenAI görsel araçları / Nano Banana** kullanılarak yüksek kaliteli ürün mockup'ları hızlıca üretilir ve Landing Page'e yerleştirilir.
+
+## 4. MVP Kapsamı (8 Hafta)
 
 ### Kapsam İçi (In Scope)
 
+- [ ] **Landing Page & Mockuplar (`truncgil-uxigl`)** — `sporrotam.truncgil.com`
+- [ ] **Tam Dockerize geliştirme ve yayın altyapısı** (`docker-compose.yml`)
 - [ ] Kullanıcı kayıt/giriş ve profil oluşturma
 - [ ] Günlük egzersiz kaydı ve otomatik XP hesaplama
 - [ ] Seviye atlama ve rozet sistemi
@@ -67,10 +77,11 @@ Kullanıcı antrenmanını kaydeder, XP ve rozet kazanır, seviye atlar, karakte
 - [ ] Turnuvalar ve gelişmiş çok oyunculu yarışmalar (v2)
 - [ ] Arka planda sürekli konum takibi
 
-## 4. Fonksiyonel Gereksinimler
+## 5. Fonksiyonel Gereksinimler
 
 | Kod | Modül | Açıklama | Öncelik |
 | :--- | :--- | :--- | :--- |
+| FR-00 | Landing Page | `truncgil-uxigl` ile ürün vitrini + mockuplar (`sporrotam.truncgil.com`). | Yüksek (İlk adım) |
 | FR-01 | Hesap | Kullanıcı kayıt olabilmeli ve giriş yapabilmelidir. | Yüksek |
 | FR-02 | Profil | Kullanıcı profilini görüntüleyip düzenleyebilmelidir. | Yüksek |
 | FR-03 | Egzersiz Kaydı | Kullanıcı egzersiz seçip antrenman başlatabilmeli ve bitirebilmelidir. | Yüksek |
@@ -86,40 +97,44 @@ Kullanıcı antrenmanını kaydeder, XP ve rozet kazanır, seviye atlar, karakte
 | FR-13 | Salon Ziyareti | Konum başlangıç ve bitişte kontrol edilmeli; en az 30 dakikalık ziyaret günde bir kez sayılmalıdır. | İkinci öncelik |
 | FR-14 | Adım Takibi | Adım bilgisi desteklenen cihaz verisinden okunabilmelidir. | İkinci öncelik |
 
-## 5. Teknik Mimari & Veri Akışı
+## 6. Teknik Mimari, Docker & Veri Akışı
 
 ### Teknolojiler
 
+- **Landing Page / Web Vitrin:** React / TypeScript + `truncgil-uxigl`
 - **Mobil uygulama:** Flutter / Dart
 - **Backend:** ASP.NET Core Web API / C#
 - **Veritabanı:** Microsoft SQL Server, Entity Framework Core
 - **Kimlik doğrulama:** JWT
-- **Sürüm kontrolü:** Git ve GitHub
+- **Konteyner & Orkestrasyon:** **Docker & Docker Compose** (tüm servisler konteynerize)
+- **Mockup & Tasarım:** Figma + GenAI / Nano Banana
+- **Sürüm kontrolü:** Git ve GitHub (fork -> branch -> PR)
 
-### Sistem Mimarisi
+### Sistem Mimarisi (Dikey Akış)
 
 ```mermaid
 flowchart TD
-    APP["Flutter Mobil Uygulama"] --> API["ASP.NET Core Web API"]
+    USER["Kullanıcı / Ziyaretçi"] --> WEB["Landing Page (truncgil-uxigl / Nginx Docker)"]
+    USER --> APP["Flutter Mobil Uygulama"]
+    APP --> API["ASP.NET Core Web API (Docker)"]
     API --> AUTH["JWT Kimlik Doğrulama"]
     API --> WORKOUT["Antrenman ve Set Takibi"]
     WORKOUT --> GAME["Oyunlaştırma ve XP Servisi"]
     API --> SOCIAL["Arkadaşlık ve Liderlik Tablosu"]
-    AUTH --> DB["SQL Server"]
+    AUTH --> DB["SQL Server (Docker)"]
     WORKOUT --> DB
     GAME --> DB
     SOCIAL --> DB
     API -.-> EXTRA["Salon Ziyareti ve Adım (zaman kalırsa)"]
-    EXTRA -.-> DB
 ```
 
-### Veri Akışı
+### Dockerize Kurulum Standardı (Zorunlu)
 
-1. Kullanıcı set, tekrar ve kilo bilgisini girer.
-2. Flutter uygulaması veriyi HTTPS üzerinden API'ye gönderir.
-3. API girilen değerleri kontrol eder ve antrenmanı kaydeder.
-4. Oyunlaştırma servisi XP, seviye, kas grubu gelişimi ve rozetleri hesaplar.
-5. Sonuç SQL Server'a yazılır, uygulamaya döner ve liderlik tablosuna yansır.
+- `landing/` (Nginx static serve veya Node build -> Nginx runtime `Dockerfile`)
+- `backend/` (ASP.NET Core multi-stage `Dockerfile`)
+- `db` (SQL Server container + kalıcı volume + healthcheck)
+- Kök dizinde tek `docker-compose.yml` ve `.env.example` bulunmalı; gerçek secret'lar repoya eklenmemelidir.
+- `docker compose up --build` komutuyla tüm servisler temiz ortamda ayağa kalkmalıdır.
 
 ### Veritabanı Taslağı
 
@@ -143,134 +158,36 @@ flowchart TD
 - Set ve konum kayıtları egzersiz yapıldığını kesin olarak kanıtlamaz. Günlük XP sınırı ve değer kontrolü kötüye kullanımı azaltır.
 - SporRotam tıbbi teşhis veya tedavi aracı değildir.
 
-## 6. Ekip Rolleri & Sprint Yol Haritası
+## 7. Ekip Rolleri & Milestone Yol Haritası
 
 ### Ekip Rolleri
 
-#### Backend Developer (.NET) — Proje Lideri
+- **Backend Developer (.NET) — Proje Lideri:** API, iş kuralları, veritabanı, kimlik doğrulama, Docker altyapısı ve backend testleri (`["C#", "ASP.NET Core", "SQL Server", "REST API", "Docker"]`).
+- **Mobile Developer (Flutter):** Mobil ekranlar, API bağlantıları ve mobil testler (`["Dart", "Flutter", "REST API", "Git"]`).
+- **UI/UX & QA:** Landing page (`truncgil-uxigl`), Figma + GenAI/Nano Banana mockuplar, kullanıcı akışı kontrolü ve testler (`["Figma", "React", "truncgil-uxigl", "Testing", "Git"]`).
 
-- role_title: "Backend Developer (.NET)"
-- required_skills: ["C#", "ASP.NET Core", "SQL Server", "REST API"]
-- Sorumluluklar: API, iş kuralları, veritabanı, kimlik doğrulama ve backend testleri.
+### Milestones (8 Hafta)
 
-#### Mobile Developer (Flutter)
-
-- role_title: "Mobile Developer (Flutter)"
-- required_skills: ["Dart", "Flutter", "REST API", "Git"]
-- Sorumluluklar: Mobil ekranlar, API bağlantıları ve mobil testler.
-
-#### UI/UX & QA
-
-- role_title: "UI/UX & QA"
-- required_skills: ["Figma", "Flutter UI", "Testing", "Git"]
-- Sorumluluklar: Ekran tasarımı, kullanıcı akışı kontrolü ve testler. Ayrı bir ekip üyesi yoksa bu görevler geliştiriciler arasında paylaşılır.
-
-### Sprint Yol Haritası
-
-| Hafta | Çalışmalar | Beklenen Çıktı |
+| Milestone | Kapsam | Beklenen Çıktı |
 | :--- | :--- | :--- |
-| 1 | Kapsam, Figma taslakları, veritabanı taslağı, XP ve rozet kuralları, GitHub deposu | Onaylanmış plan |
-| 2 | Backend katmanları, SQL Server bağlantısı, Flutter iskeleti | Çalışan proje iskeleti |
-| 3 | Kayıt, giriş, JWT ve profil | Kullanıcı girişi |
-| 4 | Egzersiz listesi, antrenman, set kaydı ve dinlenme sayacı | Antrenman takibi |
-| 5 | XP, seviye, kas grubu gelişimi ve karakter ekranı | Karakter gelişimi |
-| 6 | Rozetler, arkadaş ekleme ve haftalık liderlik tablosu | Sosyal motivasyon |
-| 7 | Entegrasyon ve hata düzeltme; zaman kalırsa salon ve adım özellikleri | Test sürümü |
-| 8 | Son testler ve dokümantasyon | Çalışan MVP |
+| **M1** | Landing Page (`truncgil-uxigl`), Figma + GenAI/Nano Banana mockuplar, DB & XP kuralları | `sporrotam.truncgil.com` canlı vitrin + onaylı şema |
+| **M2** | **Docker Compose** altyapısı, ASP.NET Core Clean Architecture, SQL Server, JWT (`FR-01`, `FR-02`) | Tek komutla çalışan Dockerized API + auth testleri |
+| **M3** | Flutter iskeleti, navigasyon, egzersiz/set/tekrar/kilo ve dinlenme sayacı (`FR-03`–`FR-05`, `FR-12`) | Çalışan mobil antrenman akışı |
+| **M4** | XP, seviye, kas grubu gelişimi, rozetler, arkadaşlık ve haftalık liderlik (`FR-06`–`FR-11`), E2E test & teslim | Çalışan MVP + dokümantasyon |
 
-## 7. Mimari İlkeler, Kod Kalitesi & Test Planı
+## 8. Mimari İlkeler, Kod Kalitesi & Test Planı
 
-### Clean Architecture
+- **Clean Architecture:** `Domain <- Application <- Infrastructure <- Presentation`.
+- **SOLID:** Tek sorumluluk, açık/kapalı rozet kuralları ve arayüzler üzerinden bağımlılık tersine çevirme.
+- **Kod Kalitesi:** Özellik bazlı klasörleme (`auth/`, `workouts/`, `gamification/`, `social/`), **her dosya `<300` satır**, secret yok, fork -> branch -> PR incelemesi.
+- **Test Planı:** Unit (XP/günlük sınır/seviye/rozet/sıralama), Integration (auth/workout/XP/social API), E2E (kayıt -> antrenman -> XP/rozet -> arkadaş/liderlik).
 
-Katman yapısı: `Domain <- Application <- Infrastructure <- Presentation`. Bağımlılıklar içe, yani Domain yönüne doğrudur.
+## 9. Başarı Kriterleri (Definition of Done)
 
-- **Domain:** XP, seviye ve rozet kuralları.
-- **Application:** Kullanım senaryoları (use-case'ler).
-- **Infrastructure:** Entity Framework Core, SQL Server ve dış servisler.
-- **Backend Presentation:** ASP.NET Core API Controllers / Endpoints.
-- **Mobile Presentation:** Flutter kullanıcı arayüzü.
-
-### SOLID
-
-- XP hesaplama ve rozet verme ayrı sınıflarda tutulur (tek sorumluluk).
-- Yeni rozet kuralı, mevcut kurallar değiştirilmeden eklenebilir (açık/kapalı ilkesi).
-- Application katmanı veritabanına doğrudan değil, arayüzler üzerinden erişir (bağımlılığın tersine çevrilmesi).
-
-### Kod Kalitesi
-
-- Kodlar özellik bazlı klasörlenir: `auth/`, `workouts/`, `gamification/`, `social/`.
-- Hiçbir kaynak dosya 300 satırı aşmaz.
-- Gizli anahtarlar depoya eklenmez.
-- Değişiklikler kod incelemesinden sonra ana dala alınır.
-
-### Test Planı
-
-#### Unit Test
-
-- XP hesaplama ve günlük XP üst sınırı.
-- Seviye atlama ve kas grubu seviyeleri.
-- Rozetin bir kez verilmesi.
-- Haftalık sıralama ve sıfırlama kuralı.
-
-#### Integration Test
-
-- Kayıt ve giriş API uçları.
-- Antrenman ve set kaydı API uçları.
-- XP ve rozetlerin veritabanına kaydedilmesi.
-- Arkadaşlık ve liderlik tablosu API uçları.
-
-#### E2E Test (Kritik Kullanıcı Akışı)
-
-1. Kayıt ol ve giriş yap.
-2. Egzersiz seç, set bilgisi gir ve antrenmanı bitir.
-3. Kazanılan XP, seviye ve rozeti görüntüle.
-4. Arkadaş ekle ve haftalık liderlik tablosunu görüntüle.
-
-## 8. Başarı Kriterleri (Definition of Done)
-
-- [ ] Kullanıcı kayıt olup giriş yapabiliyor.
-- [ ] Antrenman ve set bilgileri kaydedilip geçmişte görüntülenebiliyor.
-- [ ] Dinlenme sayacı çalışıyor.
+- [ ] `truncgil-uxigl` Landing Page + mockuplar `sporrotam.truncgil.com` adresinde yayında.
+- [ ] Tüm yapı `docker compose up --build` ile temiz ortamda çalışıyor.
+- [ ] Kullanıcı kayıt/giriş, antrenman/set kaydı ve dinlenme sayacı çalışıyor.
 - [ ] XP, seviye, kas grubu seviyesi ve rozetler kurallara göre güncelleniyor.
 - [ ] Arkadaş eklenebiliyor ve haftalık liderlik tablosu doğru sıralanıyor.
-- [ ] Unit ve Integration testleri ile kritik akışın E2E testi geçiyor.
-- [ ] Hiçbir kaynak dosya 300 satırı aşmıyor.
-- [ ] Bilinen kritik hata yok; kurulum ve kullanım dokümantasyonu hazır.
-
-## 9. Başlangıç Görevleri (starter_issues)
-
-### Issue 1 — GitHub deposu ve proje yapısı
-
-- Açıklama: Depo, README ve özellik bazlı klasör yapısı oluşturulacak.
-- required_skills: ["Git", "GitHub"]
-- labels: ["setup", "documentation"]
-
-### Issue 2 — Veritabanı ilk taslağı
-
-- Açıklama: Kullanıcı, egzersiz, antrenman, set, ilerleme, rozet ve arkadaşlık tabloları tasarlanacak.
-- required_skills: ["SQL Server", "Database Design"]
-- labels: ["database", "backend"]
-
-### Issue 3 — ASP.NET Core Web API başlangıcı
-
-- Açıklama: Clean Architecture katmanları ve JWT yapılandırması hazırlanacak.
-- required_skills: ["C#", "ASP.NET Core", "REST API"]
-- labels: ["backend", "setup"]
-
-### Issue 4 — Flutter uygulama iskeleti
-
-- Açıklama: Giriş, ana sayfa, antrenman, karakter ve liderlik ekranları arasında gezinme kurulacak.
-- required_skills: ["Dart", "Flutter"]
-- labels: ["mobile", "setup"]
-
-### Issue 5 — Ekran taslakları
-
-- Açıklama: Set girişi, karakter gelişimi ve liderlik tablosu ekranları Figma'da çizilecek.
-- required_skills: ["Figma", "UI/UX"]
-- labels: ["design", "mobile"]
-
-### Issue 6 — XP, seviye ve rozet kuralları
-
-- Açıklama: Puan değerleri, günlük üst sınır, seviye eşikleri ve ilk rozetler belirlenip test senaryoları yazılacak.
-- required_skills: ["C#", "Testing"]
-- labels: ["gamification", "backend", "testing"]
+- [ ] Unit, Integration ve kritik akış E2E testleri geçiyor.
+- [ ] Hiçbir kaynak dosya 300 satırı aşmıyor; kurulum dokümantasyonu güncel.
