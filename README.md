@@ -4,6 +4,7 @@
 
 - **Portal:** [intern.truncgil.com](https://intern.truncgil.com) (Proje #13)
 - **Canlı Vitrin / Landing Page (Hedef):** [sporrotam.truncgil.com](https://sporrotam.truncgil.com)
+- **Kanban Board:** [SporRotam Kanban Board](https://github.com/users/umitunc/projects/4)
 - **Gereksinim Kılavuzu (PRD v2.2):** [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 - **Tasarım Sistemi (Landing Page / Web):** [`truncgil-uxigl`](https://uxigl.truncgil.com)
 - **Referans Örnek:** [umitunc/livacord](https://github.com/umitunc/livacord)
