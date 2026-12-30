@@ -2,7 +2,7 @@
 
 - **Proje numarası:** #13
 - **Belge sürümü:** 2.2
-- **Planlanan süre:** 8 hafta
+- **Planlanan süre:** 13 hafta (28.12.2026 – 26.03.2027 · 60 iş günü staj dönemi)
 - **Platform:** Android öncelikli mobil uygulama + Web Landing Page (`sporrotam.truncgil.com`)
 - **Altyapı:** Tüm servisler **Dockerize** (`Dockerfile` + `docker-compose.yml`)
 - **Referans:** [umitunc/livacord](https://github.com/umitunc/livacord) · Tasarım sistemi: [`truncgil-uxigl`](https://uxigl.truncgil.com)
@@ -46,7 +46,7 @@ Kullanıcı antrenmanını kaydeder, XP ve rozet kazanır, seviye atlar, karakte
 - Landing Page **`truncgil-uxigl`** (`https://uxigl.truncgil.com`) bileşenleriyle hızlıca geliştirilir. Örnek proje yapısı ve görsel vitrin dili için [umitunc/livacord](https://github.com/umitunc/livacord) referans alınır.
 - **Figma** taslakları kullanıcı akışı ve ekran düzeni için değerlidir; buna ek olarak hızlanmak amacıyla **GenAI görsel araçları / Nano Banana** kullanılarak yüksek kaliteli ürün mockup'ları hızlıca üretilir ve Landing Page'e yerleştirilir.
 
-## 4. MVP Kapsamı (8 Hafta)
+## 4. MVP Kapsamı (13 Hafta · 28.12.2026 – 26.03.2027)
 
 ### Kapsam İçi (In Scope)
 
@@ -166,14 +166,14 @@ flowchart TD
 - **Mobile Developer (Flutter):** Mobil ekranlar, API bağlantıları ve mobil testler (`["Dart", "Flutter", "REST API", "Git"]`).
 - **UI/UX & QA:** Landing page (`truncgil-uxigl`), Figma + GenAI/Nano Banana mockuplar, kullanıcı akışı kontrolü ve testler (`["Figma", "React", "truncgil-uxigl", "Testing", "Git"]`).
 
-### Milestones (8 Hafta)
+### Milestones (13 Hafta · 28.12.2026 – 26.03.2027)
 
-| Milestone | Kapsam | Beklenen Çıktı |
-| :--- | :--- | :--- |
-| **M1** | Landing Page (`truncgil-uxigl`), Figma + GenAI/Nano Banana mockuplar, DB & XP kuralları | `sporrotam.truncgil.com` canlı vitrin + onaylı şema |
-| **M2** | **Docker Compose** altyapısı, ASP.NET Core Clean Architecture, SQL Server, JWT (`FR-01`, `FR-02`) | Tek komutla çalışan Dockerized API + auth testleri |
-| **M3** | Flutter iskeleti, navigasyon, egzersiz/set/tekrar/kilo ve dinlenme sayacı (`FR-03`–`FR-05`, `FR-12`) | Çalışan mobil antrenman akışı |
-| **M4** | XP, seviye, kas grubu gelişimi, rozetler, arkadaşlık ve haftalık liderlik (`FR-06`–`FR-11`), E2E test & teslim | Çalışan MVP + dokümantasyon |
+| Milestone | Tarih Aralığı | Kapsam | Beklenen Çıktı |
+| :--- | :--- | :--- | :--- |
+| **M1** | 28.12.2026 – 15.01.2027 | Landing Page (`truncgil-uxigl`), Figma + GenAI/Nano Banana mockuplar, DB & XP kuralları | `sporrotam.truncgil.com` canlı vitrin + onaylı şema |
+| **M2** | 16.01.2027 – 05.02.2027 | **Docker Compose** altyapısı, ASP.NET Core Clean Architecture, SQL Server, JWT (`FR-01`, `FR-02`) | Tek komutla çalışan Dockerized API + auth testleri |
+| **M3** | 06.02.2027 – 02.03.2027 | Flutter iskeleti, navigasyon, egzersiz/set/tekrar/kilo ve dinlenme sayacı (`FR-03`–`FR-05`, `FR-12`) | Çalışan mobil antrenman akışı |
+| **M4** | 03.03.2027 – 26.03.2027 | XP, seviye, kas grubu gelişimi, rozetler, arkadaşlık ve haftalık liderlik (`FR-06`–`FR-11`), E2E test & teslim | Çalışan MVP + final dokümantasyon |
 
 ## 8. Mimari İlkeler, Kod Kalitesi & Test Planı
 

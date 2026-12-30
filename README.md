@@ -8,7 +8,7 @@
 - **Gereksinim Kılavuzu (PRD v2.2):** [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md)
 - **Tasarım Sistemi (Landing Page / Web):** [`truncgil-uxigl`](https://uxigl.truncgil.com)
 - **Referans Örnek:** [umitunc/livacord](https://github.com/umitunc/livacord)
-- **Zorluk / Tahmini Süre:** `intermediate` · 8 hafta
+- **Zorluk / Tahmini Süre:** `intermediate` · 13 hafta (`28.12.2026 – 26.03.2027`)
 - **Teknolojiler:** `Flutter` · `Dart` · `ASP.NET Core Web API` · `C#` · `SQL Server` · `EF Core` · `Docker` · `Docker Compose` · `React` · `truncgil-uxigl`
 
 ## Proje Ekibi
